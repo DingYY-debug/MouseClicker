@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MouseClicker</AssemblyName>
+    <RootNamespace>MouseClicker</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>DingYY-debug</Authors>
+    <Product>鼠标连点器</Product>
+    <Description>支持全局热键、悬浮点击点和 Interception 输入的 Windows 鼠标连点器。</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SelfContained>false</SelfContained>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="InputInterceptor" Version="2.2.1" />
+  </ItemGroup>
+
+</Project>
