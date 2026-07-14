@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 namespace MouseClicker;
@@ -7,9 +8,26 @@ namespace MouseClicker;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+
+        if (args.Length == 2 && args[0].Equals("--render-preview", StringComparison.OrdinalIgnoreCase))
+        {
+            using var form = new MainForm
+            {
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(-10000, -10000)
+            };
+            form.Show();
+            Application.DoEvents();
+            using var preview = new Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(preview, new Rectangle(Point.Empty, form.Size));
+            preview.Save(Path.GetFullPath(args[1]), ImageFormat.Png);
+            form.Close();
+            return;
+        }
+
         Application.Run(new MainForm());
     }
 }
@@ -50,14 +68,14 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "鼠标连点器";
-        ClientSize = new Size(600, 665);
-        MinimumSize = new Size(616, 704);
-        MaximumSize = new Size(616, 704);
+        ClientSize = new Size(700, 660);
+        MinimumSize = new Size(716, 699);
+        MaximumSize = new Size(716, 699);
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
         FormBorderStyle = FormBorderStyle.FixedSingle;
-        Font = new Font("Microsoft YaHei UI", 9.25F);
-        BackColor = Color.FromArgb(244, 247, 252);
+        Font = new Font("Microsoft YaHei UI", 9F);
+        BackColor = Color.FromArgb(247, 249, 252);
         AutoScaleMode = AutoScaleMode.Dpi;
 
         BuildModernInterface();
@@ -331,95 +349,92 @@ internal sealed class MainForm : Form
 
     private void BuildModernInterface()
     {
-        Color ink = Color.FromArgb(25, 38, 60);
-        Color muted = Color.FromArgb(105, 116, 136);
-        Color primary = Color.FromArgb(50, 104, 230);
+        SuspendLayout();
 
-        var logo = new RoundedLabel
-        {
-            Text = "M",
-            Font = new Font(Font.FontFamily, 16F, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = primary,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Radius = 13
-        };
-        logo.SetBounds(24, 22, 48, 48);
+        Color ink = Color.FromArgb(28, 38, 55);
+        Color muted = Color.FromArgb(103, 113, 130);
+        Color primary = Color.FromArgb(37, 91, 218);
 
         var title = new Label
         {
-            AutoSize = true,
+            AutoSize = false,
+            AutoEllipsis = true,
             Text = "鼠标连点器",
-            Font = new Font(Font.FontFamily, 18F, FontStyle.Bold),
+            Font = new Font(Font.FontFamily, 16F, FontStyle.Bold),
             ForeColor = ink,
-            Location = new Point(86, 18)
+            Location = new Point(24, 16),
+            Size = new Size(300, 34),
+            TextAlign = ContentAlignment.MiddleLeft
         };
 
         var subtitle = new Label
         {
-            AutoSize = true,
-            Text = "游戏内全局热键控制",
-            Font = new Font(Font.FontFamily, 8.5F),
+            AutoSize = false,
+            AutoEllipsis = true,
+            Text = "全局热键控制 · 固定坐标 · 悬浮点击点",
+            Font = new Font(Font.FontFamily, 9F),
             ForeColor = muted,
-            Location = new Point(88, 56)
+            Location = new Point(26, 50),
+            Size = new Size(360, 24),
+            TextAlign = ContentAlignment.MiddleLeft
         };
 
         _backendLabel.AutoSize = false;
         _backendLabel.TextAlign = ContentAlignment.MiddleCenter;
-        _backendLabel.SetBounds(390, 30, 186, 34);
-        _backendLabel.Font = new Font(Font.FontFamily, 8F, FontStyle.Bold);
+        _backendLabel.SetBounds(430, 25, 246, 36);
+        _backendLabel.Font = new Font(Font.FontFamily, 9F, FontStyle.Bold);
         _backendLabel.AutoEllipsis = true;
-        _backendLabel.Padding = new Padding(8, 0, 8, 0);
-        _backendLabel.Radius = 10;
+        _backendLabel.Padding = new Padding(10, 0, 10, 0);
+        _backendLabel.Radius = 9;
 
-        RoundedPanel settingsCard = CreateModernCard(new Point(24, 94), new Size(552, 154));
-        settingsCard.Controls.Add(CreateModernSectionTitle("点击设置", 20, 15));
-        settingsCard.Controls.Add(CreateModernLabel("点击间隔", 20, 55));
-        ConfigureModernNumeric(_intervalInput, 102, 48, 104);
+        RoundedPanel settingsCard = CreateModernCard(new Point(24, 90), new Size(652, 150));
+        settingsCard.Controls.Add(CreateModernSectionTitle("点击设置", 22, 13));
+        settingsCard.Controls.Add(CreateModernLabel("点击间隔", 22, 55));
+        ConfigureModernNumeric(_intervalInput, 110, 48, 118);
         _intervalInput.Minimum = 1;
         _intervalInput.Maximum = 60000;
         _intervalInput.Value = 100;
         _intervalInput.Increment = 10;
         settingsCard.Controls.Add(_intervalInput);
-        settingsCard.Controls.Add(CreateModernLabel("毫秒", 214, 55));
+        settingsCard.Controls.Add(CreateModernLabel("毫秒", 240, 55));
 
-        settingsCard.Controls.Add(CreateModernLabel("鼠标按键", 300, 55));
-        ConfigureModernCombo(_buttonInput, 385, 48, 142);
+        settingsCard.Controls.Add(CreateModernLabel("鼠标按键", 340, 55));
+        ConfigureModernCombo(_buttonInput, 430, 48, 196);
         _buttonInput.Items.AddRange(["左键", "右键", "中键"]);
         _buttonInput.SelectedIndex = 0;
         settingsCard.Controls.Add(_buttonInput);
 
-        settingsCard.Controls.Add(CreateModernLabel("点击方式", 20, 108));
-        ConfigureModernCombo(_clickTypeInput, 102, 101, 150);
+        settingsCard.Controls.Add(CreateModernLabel("点击方式", 22, 105));
+        ConfigureModernCombo(_clickTypeInput, 110, 98, 178);
         _clickTypeInput.Items.AddRange(["单击", "双击"]);
         _clickTypeInput.SelectedIndex = 0;
         settingsCard.Controls.Add(_clickTypeInput);
 
         _infiniteInput.Text = "持续点击";
         _infiniteInput.Checked = true;
-        _infiniteInput.SetBounds(300, 104, 98, 27);
+        _infiniteInput.SetBounds(340, 101, 104, 30);
         _infiniteInput.ForeColor = ink;
         _infiniteInput.CheckedChanged += (_, _) => UpdateCountControls();
         settingsCard.Controls.Add(_infiniteInput);
 
-        ConfigureModernNumeric(_countInput, 402, 101, 88);
+        ConfigureModernNumeric(_countInput, 450, 98, 120);
         _countInput.Minimum = 1;
         _countInput.Maximum = 999999;
         _countInput.Value = 100;
         settingsCard.Controls.Add(_countInput);
-        settingsCard.Controls.Add(CreateModernLabel("次", 500, 108));
+        settingsCard.Controls.Add(CreateModernLabel("次", 582, 105));
 
-        RoundedPanel positionCard = CreateModernCard(new Point(24, 264), new Size(552, 166));
-        positionCard.Controls.Add(CreateModernSectionTitle("点击位置", 20, 15));
+        RoundedPanel positionCard = CreateModernCard(new Point(24, 256), new Size(652, 164));
+        positionCard.Controls.Add(CreateModernSectionTitle("点击位置", 22, 13));
         _currentPositionInput.Text = "跟随鼠标当前位置";
         _currentPositionInput.Checked = true;
-        _currentPositionInput.SetBounds(20, 49, 170, 28);
+        _currentPositionInput.SetBounds(22, 47, 190, 32);
         _currentPositionInput.ForeColor = ink;
         _currentPositionInput.CheckedChanged += (_, _) => UpdatePositionControls();
         positionCard.Controls.Add(_currentPositionInput);
 
         _fixedPositionInput.Text = "固定坐标";
-        _fixedPositionInput.SetBounds(201, 49, 112, 28);
+        _fixedPositionInput.SetBounds(224, 47, 116, 32);
         _fixedPositionInput.ForeColor = ink;
         _fixedPositionInput.CheckedChanged += (_, _) => UpdatePositionControls();
         positionCard.Controls.Add(_fixedPositionInput);
@@ -427,12 +442,12 @@ internal sealed class MainForm : Form
         var captureButton = new ModernButton
         {
             Text = "获取坐标",
-            BackColor = Color.FromArgb(239, 243, 249),
-            HoverColor = Color.FromArgb(228, 235, 246),
+            BackColor = Color.FromArgb(238, 242, 248),
+            HoverColor = Color.FromArgb(226, 233, 243),
             ForeColor = Color.FromArgb(55, 69, 91),
-            Radius = 9
+            Radius = 8
         };
-        captureButton.SetBounds(316, 43, 105, 38);
+        captureButton.SetBounds(360, 43, 124, 40);
         captureButton.Click += (_, _) => CapturePosition();
         positionCard.Controls.Add(captureButton);
 
@@ -440,47 +455,47 @@ internal sealed class MainForm : Form
         _floatingTargetButton.BackColor = primary;
         _floatingTargetButton.HoverColor = Color.FromArgb(39, 87, 202);
         _floatingTargetButton.ForeColor = Color.White;
-        _floatingTargetButton.Radius = 9;
-        _floatingTargetButton.SetBounds(430, 43, 102, 38);
+        _floatingTargetButton.Radius = 8;
+        _floatingTargetButton.SetBounds(496, 43, 130, 40);
         _floatingTargetButton.Click += (_, _) => ToggleFloatingTarget();
         positionCard.Controls.Add(_floatingTargetButton);
 
-        positionCard.Controls.Add(CreateModernLabel("X 坐标", 20, 112));
-        ConfigureModernNumeric(_xInput, 82, 104, 110);
+        positionCard.Controls.Add(CreateModernLabel("X 坐标", 22, 113));
+        ConfigureModernNumeric(_xInput, 82, 106, 128);
         _xInput.Minimum = -32768;
         _xInput.Maximum = 32767;
         positionCard.Controls.Add(_xInput);
-        positionCard.Controls.Add(CreateModernLabel("Y 坐标", 211, 112));
-        ConfigureModernNumeric(_yInput, 273, 104, 110);
+        positionCard.Controls.Add(CreateModernLabel("Y 坐标", 238, 113));
+        ConfigureModernNumeric(_yInput, 298, 106, 128);
         _yInput.Minimum = -32768;
         _yInput.Maximum = 32767;
         positionCard.Controls.Add(_yInput);
 
         _restorePositionInput.Text = "点击后恢复";
         _restorePositionInput.Checked = true;
-        _restorePositionInput.SetBounds(397, 108, 140, 27);
+        _restorePositionInput.SetBounds(462, 109, 156, 30);
         _restorePositionInput.ForeColor = ink;
         positionCard.Controls.Add(_restorePositionInput);
 
         var hotkeyPanel = new RoundedPanel
         {
-            BackColor = Color.FromArgb(234, 240, 255),
-            BorderColor = Color.FromArgb(222, 231, 252),
-            Radius = 12,
-            Location = new Point(24, 446),
-            Size = new Size(552, 58)
+            BackColor = Color.FromArgb(237, 242, 252),
+            BorderColor = Color.FromArgb(220, 229, 247),
+            Radius = 10,
+            Location = new Point(24, 436),
+            Size = new Size(652, 56)
         };
-        AddModernHotkey(hotkeyPanel, "F6", "开始 / 暂停", 20);
-        AddModernHotkey(hotkeyPanel, "F7", "获取坐标", 203);
-        AddModernHotkey(hotkeyPanel, "F8", "紧急停止", 386);
+        AddModernHotkey(hotkeyPanel, "F6", "开始 / 暂停", 22);
+        AddModernHotkey(hotkeyPanel, "F7", "获取坐标", 229);
+        AddModernHotkey(hotkeyPanel, "F8", "紧急停止", 436);
 
         _startButton.Text = "开始连点  F6";
         _startButton.BackColor = primary;
         _startButton.HoverColor = Color.FromArgb(39, 87, 202);
         _startButton.ForeColor = Color.White;
         _startButton.Font = new Font(Font.FontFamily, 11F, FontStyle.Bold);
-        _startButton.Radius = 12;
-        _startButton.SetBounds(24, 520, 358, 58);
+        _startButton.Radius = 9;
+        _startButton.SetBounds(24, 508, 430, 56);
         _startButton.Click += (_, _) => ToggleClicking();
 
         _stopButton.Text = "停止  F8";
@@ -489,28 +504,30 @@ internal sealed class MainForm : Form
         _stopButton.ForeColor = Color.FromArgb(191, 49, 63);
         _stopButton.BorderColor = Color.FromArgb(241, 196, 202);
         _stopButton.BorderWidth = 1.2F;
-        _stopButton.Radius = 12;
+        _stopButton.Radius = 9;
         _stopButton.Font = new Font(Font.FontFamily, 10F, FontStyle.Bold);
-        _stopButton.SetBounds(394, 520, 182, 58);
+        _stopButton.SetBounds(466, 508, 210, 56);
         _stopButton.Click += (_, _) => StopClicking();
 
-        RoundedPanel statusPanel = CreateModernCard(new Point(24, 594), new Size(552, 48));
-        statusPanel.Radius = 12;
+        RoundedPanel statusPanel = CreateModernCard(new Point(24, 580), new Size(652, 48));
+        statusPanel.Radius = 10;
         _statusLabel.AutoSize = true;
         _statusLabel.Location = new Point(18, 13);
-        _statusLabel.Font = new Font(Font.FontFamily, 9.5F, FontStyle.Bold);
+        _statusLabel.Font = new Font(Font.FontFamily, 9F, FontStyle.Bold);
         statusPanel.Controls.Add(_statusLabel);
         _counterLabel.AutoSize = false;
         _counterLabel.TextAlign = ContentAlignment.MiddleRight;
-        _counterLabel.SetBounds(190, 10, 342, 27);
+        _counterLabel.SetBounds(250, 10, 380, 27);
         _counterLabel.ForeColor = muted;
         _counterLabel.AutoEllipsis = true;
         statusPanel.Controls.Add(_counterLabel);
 
         Controls.AddRange([
-            logo, title, subtitle, _backendLabel, settingsCard, positionCard, hotkeyPanel,
+            title, subtitle, _backendLabel, settingsCard, positionCard, hotkeyPanel,
             _startButton, _stopButton, statusPanel
         ]);
+
+        ResumeLayout(false);
     }
 
     private static RoundedPanel CreateModernCard(Point location, Size size) => new()
@@ -569,17 +586,17 @@ internal sealed class MainForm : Form
             BackColor = Color.FromArgb(218, 228, 252),
             Radius = 8
         };
-        keyLabel.SetBounds(x, 13, 44, 32);
+        keyLabel.SetBounds(x, 12, 44, 32);
         parent.Controls.Add(keyLabel);
         parent.Controls.Add(new Label
         {
             AutoSize = false,
             Text = description,
             TextAlign = ContentAlignment.MiddleLeft,
-            Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold),
             ForeColor = Color.FromArgb(55, 76, 124),
-            Location = new Point(x + 51, 13),
-            Size = new Size(112, 32)
+            Location = new Point(x + 54, 12),
+            Size = new Size(126, 32)
         });
     }
 
@@ -831,10 +848,10 @@ internal sealed class MainForm : Form
         bool available = _interceptionBackend.IsAvailable;
         string fullStatus = _interceptionBackend.Status;
         _backendLabel.Text = available
-            ? "● Interception 已启用"
+            ? "Interception 已启用"
             : fullStatus.Contains("重启") || fullStatus.Contains("未捕获")
-                ? "● 驱动等待重启"
-                : "● Windows 后备输入";
+                ? "驱动 · 等待重启"
+                : "Windows · 后备输入";
         _toolTip.SetToolTip(_backendLabel, fullStatus);
         _backendLabel.ForeColor = available
             ? Color.FromArgb(19, 128, 76)
@@ -986,6 +1003,16 @@ internal sealed class ModernButton : Button
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
     }
 
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        if (Width > 0 && Height > 0)
+        {
+            using GraphicsPath path = RoundedGeometry.Create(new Rectangle(0, 0, Width, Height), Radius);
+            Region = new Region(path);
+        }
+    }
+
     protected override void OnMouseEnter(EventArgs e)
     {
         _hovered = true;
@@ -1018,6 +1045,7 @@ internal sealed class ModernButton : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        e.Graphics.Clear(Parent?.BackColor ?? SystemColors.Control);
         Rectangle bounds = new(0, 0, Width - 1, Height - 1);
         using GraphicsPath path = RoundedGeometry.Create(bounds, Radius);
 
